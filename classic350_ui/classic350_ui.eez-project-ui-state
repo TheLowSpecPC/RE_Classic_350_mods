@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[classic350_ui.eez-project]:/userPages/1",
+    "selectedUserPageObject": "[classic350_ui.eez-project]:/userPages/0",
     "selectedBitmapObject": "[classic350_ui.eez-project]:/bitmaps/1",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
@@ -24,6 +24,7 @@
           },
           {
             "type": "border",
+            "selected": 2,
             "size": 240,
             "location": "right",
             "children": [
@@ -195,7 +196,7 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#df8a42aa-6448-4b79-b6c1-407b1aba2491",
+                  "id": "#0ea9fe3d-9398-4c87-9d4d-ae42a65881d3",
                   "name": "Settings",
                   "component": "editor",
                   "config": {
@@ -208,10 +209,10 @@
                 {
                   "type": "tab",
                   "id": "#80d2b9b9-3ad2-491f-aedf-c7258cbd21a0",
-                  "name": "TachometerScreen",
+                  "name": "Intro",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[classic350_ui.eez-project]:/userPages/1",
+                    "objectPath": "[classic350_ui.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1090,8 +1091,8 @@
       },
       "transform": {
         "translate": {
-          "x": -137.60003662109375,
-          "y": -154.39999389648443
+          "x": -232.80010986328125,
+          "y": -251.9999618530274
         },
         "scale": 2
       },
@@ -1107,11 +1108,12 @@
       "selectionBack": {
         "0": {
           "0": {},
-          "2": {},
+          "1": {},
+          "2": {
+            "$selected": true
+          },
           "5": {
-            "0": {
-              "$selected": true
-            }
+            "0": {}
           }
         }
       },
@@ -1144,10 +1146,12 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [],
+  "lvglExpandedPropertiesGroup": [
+    "TEXT"
+  ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
   "flowZoom": 2,
   "implementationLanguage": "C",
-  "openDialogDefaultPath": "C:\\Users\\ASUS\\Downloads\\index.png"
+  "openDialogDefaultPath": "C:\\Users\\ASUS\\Downloads\\mahoraga.png"
 }

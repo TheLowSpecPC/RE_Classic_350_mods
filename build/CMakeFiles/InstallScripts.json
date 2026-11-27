@@ -110,6 +110,7 @@
 		"C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/st7735/cmake_install.cmake",
 		"C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/st7789/cmake_install.cmake",
 		"C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/gfx/cmake_install.cmake",
+		"C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/cmake_install.cmake",
 		"C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/classic350_ui/cmake_install.cmake"
 	],
 	"Parallel" : false

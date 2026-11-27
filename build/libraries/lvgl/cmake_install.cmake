@@ -46,6 +46,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lv_version.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lvgl.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/lv_conf.h"
+    "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/pico_gc9a01_hal.h"
     )
 endif()
 
@@ -58,6 +59,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lv_version.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lvgl.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/lv_conf.h"
+    "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/pico_gc9a01_hal.h"
     )
 endif()
 
@@ -74,6 +76,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lv_version.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lvgl.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/lv_conf.h"
+    "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/pico_gc9a01_hal.h"
     )
 endif()
 
@@ -90,6 +93,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lv_version.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lvgl.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/lv_conf.h"
+    "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/pico_gc9a01_hal.h"
     )
 endif()
 
@@ -106,6 +110,7 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lv_version.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/libraries/lvgl/lvgl.h"
     "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/lv_conf.h"
+    "C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/pico_gc9a01_hal.h"
     )
 endif()
 

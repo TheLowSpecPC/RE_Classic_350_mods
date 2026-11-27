@@ -42,6 +42,7 @@ if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   include("C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/freertos/cmake_install.cmake")
   include("C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lvgl/cmake_install.cmake")
   include("C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/cmake_install.cmake")
+  include("C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/cmake_install.cmake")
 
 endif()
 

@@ -666,6 +666,13 @@ C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDr
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/gfx/CMakeFiles/install.dir
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/gfx/CMakeFiles/install/local.dir
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/pico-displayDrivs/gfx/CMakeFiles/install/strip.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/lv_drivers.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/edit_cache.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/rebuild_cache.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/list_install_components.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/install.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/install/local.dir
+C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/libraries/lv_drivers/CMakeFiles/install/strip.dir
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/classic350_ui/CMakeFiles/classic350_ui.dir
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/classic350_ui/CMakeFiles/edit_cache.dir
 C:/Users/ASUS/PycharmProjects/RE_Classic_350_mods/build/classic350_ui/CMakeFiles/rebuild_cache.dir

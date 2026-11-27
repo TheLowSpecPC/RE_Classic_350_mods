@@ -1,19 +1,21 @@
 #include <stdio.h>
+#include <inttypes.h>
 #include "pico/stdlib.h"
 #include "pico/time.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "lvgl.h"
-#include "st7735.h"
+#include "display/GC9A01.h"
+#include "pico_gc9a01_hal.h"
 #include "ui.h"
 
 // Define your screen resolution (based on your EEZ Studio settings)
-#define MY_DISP_HOR_RES 128
-#define MY_DISP_VER_RES 160
+#define MY_DISP_HOR_RES 240
+#define MY_DISP_VER_RES 240
 #define BYTE_PER_PIXEL 2 // RGB565 (16-bit color)
 
 // Allocate a draw buffer for LVGL (1/10th screen size is standard)
-static uint8_t draw_buf[MY_DISP_HOR_RES * MY_DISP_VER_RES / 10 * BYTE_PER_PIXEL];
+static uint8_t draw_buf[MY_DISP_HOR_RES * MY_DISP_VER_RES / 10 * BYTE_PER_PIXEL] __attribute__((aligned(4)));
 
 // --- RPM Configuration Constants ---
 #define PULSE_PIN 14              // GPIO pin for the sensor
@@ -33,20 +35,6 @@ volatile int32_t global_rpm = 0;
 // Linear Interpolation helper
 int32_t linear_interp(int32_t in, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
     return (((in - in_min) * (out_max - out_min)) / (in_max - in_min)) + out_min;
-}
-
-// Create the flush callback to push pixels to the ST7735
-void my_disp_flush(lv_display_t * disp, const lv_area_t * area, uint8_t * px_map)
-{
-    uint16_t width = area->x2 - area->x1 + 1;
-    uint16_t height = area->y2 - area->y1 + 1;
-
-    // Send the rendered pixels to the hardware
-    // Note: Ensure the arguments match your specific LCD_WriteBitmap definition
-    LCD_WriteBitmap(area->x1, area->y1, width, height, (uint16_t *)px_map);
-
-    // Tell LVGL the flushing is complete
-    lv_display_flush_ready(disp);
 }
 
 // --- Hardware Interrupt (ISR) ---
@@ -132,15 +120,16 @@ int main()
     stdio_init_all();
     
     // Initialize the LCD hardware
-    LCD_initDisplay(INITR_BLACKTAB);
-    LCD_setRotation(2);
+    pico_gc9a01_hal_init();
+    GC9A01_init();
+    GC9A01_setRotation(2);
 
     // Initialize the LVGL core
     lv_init();
 
     // Register the display with LVGL
     lv_display_t * disp = lv_display_create(MY_DISP_HOR_RES, MY_DISP_VER_RES);
-    lv_display_set_flush_cb(disp, my_disp_flush);
+    lv_display_set_flush_cb(disp, GC9A01_flush);
     lv_display_set_buffers(disp, draw_buf, NULL, sizeof(draw_buf), LV_DISPLAY_RENDER_MODE_PARTIAL);
 
     // Initialize the EEZ Studio UI

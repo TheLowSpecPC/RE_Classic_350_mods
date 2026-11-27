@@ -26,7 +26,7 @@ void create_screen_intro() {
     lv_obj_t *obj = lv_obj_create(0);
     objects.intro = obj;
     lv_obj_set_pos(obj, 0, 0);
-    lv_obj_set_size(obj, 128, 160);
+    lv_obj_set_size(obj, 240, 240);
     {
         lv_obj_t *parent_obj = obj;
         {
@@ -37,8 +37,10 @@ void create_screen_intro() {
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
-            lv_obj_set_pos(obj, 4, 80);
+            objects.obj0 = obj;
+            lv_obj_set_pos(obj, 60, 120);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            lv_obj_set_style_text_color(obj, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_label_set_text_static(obj, "Royal Enfield \nClassic 350 Mods\n\nMade By:\nTheLowSpecPC");
         }
     }
@@ -53,15 +55,15 @@ void create_screen_tachometer_screen() {
     lv_obj_t *obj = lv_obj_create(0);
     objects.tachometer_screen = obj;
     lv_obj_set_pos(obj, 0, 0);
-    lv_obj_set_size(obj, 128, 160);
+    lv_obj_set_size(obj, 240, 240);
     {
         lv_obj_t *parent_obj = obj;
         {
             // tachometer_arc
             lv_obj_t *obj = lv_arc_create(parent_obj);
             objects.tachometer_arc = obj;
-            lv_obj_set_pos(obj, 0, 16);
-            lv_obj_set_size(obj, 128, 128);
+            lv_obj_set_pos(obj, 20, 30);
+            lv_obj_set_size(obj, 200, 200);
             lv_arc_set_range(obj, 360, 3300);
             lv_arc_set_value(obj, 1200);
             lv_arc_set_bg_start_angle(obj, 120);
@@ -71,8 +73,8 @@ void create_screen_tachometer_screen() {
             // tachometer_scale
             lv_obj_t *obj = lv_scale_create(parent_obj);
             objects.tachometer_scale = obj;
-            lv_obj_set_pos(obj, 0, 16);
-            lv_obj_set_size(obj, 128, 128);
+            lv_obj_set_pos(obj, 20, 30);
+            lv_obj_set_size(obj, 200, 200);
             lv_scale_set_mode(obj, LV_SCALE_MODE_ROUND_INNER);
             lv_scale_set_range(obj, 0, 80);
             lv_scale_set_angle_range(obj, 300);
@@ -88,7 +90,7 @@ void create_screen_tachometer_screen() {
             // gauge_needle
             lv_obj_t *obj = lv_image_create(parent_obj);
             objects.gauge_needle = obj;
-            lv_obj_set_pos(obj, 60, 80);
+            lv_obj_set_pos(obj, 116, 130);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_image_set_src(obj, &img_needle);
             lv_image_set_pivot(obj, 0, 0);
@@ -98,14 +100,14 @@ void create_screen_tachometer_screen() {
             // lock
             lv_obj_t *obj = lv_led_create(parent_obj);
             objects.lock = obj;
-            lv_obj_set_pos(obj, 108, 16);
+            lv_obj_set_pos(obj, 168, 22);
             lv_obj_set_size(obj, 16, 16);
             lv_led_set_color(obj, lv_color_hex(0xff0000));
             lv_led_set_brightness(obj, 255);
         }
         {
             lv_obj_t *obj = lv_label_create(parent_obj);
-            lv_obj_set_pos(obj, 30, 0);
+            lv_obj_set_pos(obj, 86, 9);
             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_label_set_text_static(obj, "RPM x100");
         }
@@ -113,7 +115,7 @@ void create_screen_tachometer_screen() {
             // reading_con
             lv_obj_t *obj = lv_obj_create(parent_obj);
             objects.reading_con = obj;
-            lv_obj_set_pos(obj, 0, 144);
+            lv_obj_set_pos(obj, 56, 214);
             lv_obj_set_size(obj, 128, 16);
             lv_obj_set_style_pad_left(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_pad_top(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);

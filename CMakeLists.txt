@@ -38,7 +38,10 @@ add_subdirectory(classic350_ui)
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(RE_Classic_350_mods main.c )
+add_executable(RE_Classic_350_mods 
+        main.c 
+        pico_gc9a01_hal.c
+        libraries/lv_drivers/display/GC9A01.c)
 
 pico_set_program_name(RE_Classic_350_mods "RE_Classic_350_mods")
 pico_set_program_version(RE_Classic_350_mods "0.1")
@@ -58,9 +61,10 @@ target_include_directories(RE_Classic_350_mods PRIVATE
 
 # Add any user requested libraries
 target_link_libraries(RE_Classic_350_mods 
-        st7735 
+        hardware_spi
         freertos 
         lvgl
+        lv_drivers
         classic350_ui)
 
 pico_add_extra_outputs(RE_Classic_350_mods)

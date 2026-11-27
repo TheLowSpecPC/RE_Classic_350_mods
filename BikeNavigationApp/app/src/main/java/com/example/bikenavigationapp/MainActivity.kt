@@ -17,6 +17,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,21 +28,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.bikenavigationapp.ui.theme.BikeNavigationAppTheme
 import java.util.UUID
 
-// AT-09 / HM-10 Custom Serial Service UUIDs
 val UART_SERVICE_UUID: UUID = UUID.fromString("0000FFE0-0000-1000-8000-00805F9B34FB")
 val UART_TX_CHARACTERISTIC_UUID: UUID = UUID.fromString("0000FFE1-0000-1000-8000-00805F9B34FB")
 val CLIENT_CHARACTERISTIC_CONFIG: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
-// Simple navigation states
-enum class Screen {
-    MAIN_MENU,
-    BLUETOOTH_MENU
-}
+enum class Screen { MAIN_MENU, BLUETOOTH_MENU }
 
 class MainActivity : ComponentActivity() {
 
@@ -51,33 +48,28 @@ class MainActivity : ComponentActivity() {
     }
 
     private var bluetoothGatt: BluetoothGatt? = null
+    private var txCharacteristic: BluetoothGattCharacteristic? = null
 
-    // UI State variables
     private var currentScreen = mutableStateOf(Screen.MAIN_MENU)
     private var scannedDevices = mutableStateListOf<BluetoothDevice>()
     private var connectionStatus = mutableStateOf("Disconnected")
     private var connectedDevice = mutableStateOf<BluetoothDevice?>(null)
 
-    // 1. Launcher to request turning on Bluetooth
+    private val _blePacketLog = mutableStateListOf<String>()
+    val blePacketLog: List<String> get() = _blePacketLog
+
     private val enableBluetoothLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            checkPermissionsAndScan() // Start scanning immediately after user turns BT on
-        } else {
-            connectionStatus.value = "Bluetooth must be enabled to scan."
-        }
+        if (result.resultCode == Activity.RESULT_OK) checkPermissionsAndScan()
+        else connectionStatus.value = "Bluetooth must be enabled to scan."
     }
 
-    // 2. Launcher for missing permissions
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        if (permissions.entries.all { it.value }) {
-            checkBluetoothStateAndScan()
-        } else {
-            connectionStatus.value = "Permissions denied."
-        }
+        if (permissions.entries.all { it.value }) checkBluetoothStateAndScan()
+        else connectionStatus.value = "Permissions denied. Cannot operate."
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,12 +78,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             BikeNavigationAppTheme {
+                LaunchedEffect(Unit) { requestInitialPermissions() }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     when (currentScreen.value) {
                         Screen.MAIN_MENU -> MainMenuScreen(
                             modifier = Modifier.padding(innerPadding),
                             status = connectionStatus.value,
-                            onNavigateToBluetooth = { currentScreen.value = Screen.BLUETOOTH_MENU }
+                            packetLogs = blePacketLog,
+                            onNavigateToBluetooth = { currentScreen.value = Screen.BLUETOOTH_MENU },
+                            onClearLogs = { _blePacketLog.clear() }
                         )
                         Screen.BLUETOOTH_MENU -> BluetoothMenuScreen(
                             modifier = Modifier.padding(innerPadding),
@@ -109,7 +105,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun checkPermissionsAndScan() {
+    private fun requestInitialPermissions() {
         val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
@@ -120,28 +116,32 @@ class MainActivity : ComponentActivity() {
         } else {
             arrayOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.ANSWER_PHONE_CALLS,
                 Manifest.permission.READ_PHONE_STATE
             )
         }
+        requestPermissionLauncher.launch(requiredPermissions)
+    }
 
-        val missingPermissions = requiredPermissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+    private fun checkPermissionsAndScan() {
+        val hasPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+        } else {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         }
 
-        if (missingPermissions.isNotEmpty()) {
-            requestPermissionLauncher.launch(missingPermissions.toTypedArray())
-        } else {
+        if (hasPermission) {
             checkBluetoothStateAndScan()
+        } else {
+            requestInitialPermissions()
         }
     }
 
     @SuppressLint("MissingPermission")
     private fun checkBluetoothStateAndScan() {
         if (bluetoothAdapter?.isEnabled == false) {
-            // Automatically prompt the user to turn on Bluetooth
-            val enableBtIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
-            enableBluetoothLauncher.launch(enableBtIntent)
+            enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
         } else {
             startBleScan()
         }
@@ -151,9 +151,7 @@ class MainActivity : ComponentActivity() {
     private fun startBleScan() {
         scannedDevices.clear()
         connectionStatus.value = "Scanning..."
-        val scanner = bluetoothAdapter?.bluetoothLeScanner
-
-        scanner?.startScan(object : ScanCallback() {
+        bluetoothAdapter?.bluetoothLeScanner?.startScan(object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 if (!scannedDevices.contains(result.device) && result.device.name != null) {
                     scannedDevices.add(result.device)
@@ -166,7 +164,6 @@ class MainActivity : ComponentActivity() {
     private fun connectToDevice(device: BluetoothDevice) {
         bluetoothAdapter?.bluetoothLeScanner?.stopScan(object : ScanCallback() {})
         connectionStatus.value = "Connecting to ${device.name}..."
-
         bluetoothGatt = device.connectGatt(this, false, gattCallback)
     }
 
@@ -174,6 +171,22 @@ class MainActivity : ComponentActivity() {
     private fun disconnectDevice() {
         connectionStatus.value = "Disconnecting..."
         bluetoothGatt?.disconnect()
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendBleCommand(command: String) {
+        _blePacketLog.add(0, "TX: ${command.trim()}")
+        val char = txCharacteristic
+        val gatt = bluetoothGatt
+        if (char == null || gatt == null) return
+
+        val bytes = command.toByteArray()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(char, bytes, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)
+        } else {
+            char.value = bytes
+            gatt.writeCharacteristic(char)
+        }
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
@@ -186,6 +199,7 @@ class MainActivity : ComponentActivity() {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 connectionStatus.value = "Disconnected"
                 connectedDevice.value = null
+                txCharacteristic = null
                 gatt.close()
                 bluetoothGatt = null
             }
@@ -195,12 +209,12 @@ class MainActivity : ComponentActivity() {
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 val service = gatt.getService(UART_SERVICE_UUID)
-                val txCharacteristic = service?.getCharacteristic(UART_TX_CHARACTERISTIC_UUID)
+                txCharacteristic = service?.getCharacteristic(UART_TX_CHARACTERISTIC_UUID)
 
                 if (txCharacteristic != null) {
                     gatt.setCharacteristicNotification(txCharacteristic, true)
-                    val descriptor = txCharacteristic.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG)
-                    descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                    val descriptor = txCharacteristic?.getDescriptor(CLIENT_CHARACTERISTIC_CONFIG)
+                    descriptor?.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                     gatt.writeDescriptor(descriptor)
                     connectionStatus.value = "Ready. Waiting for media commands."
                 } else {
@@ -209,85 +223,46 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // --- NEW: For Android 13+ (API 33+) ---
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray
-        ) {
+        override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
             if (characteristic.uuid == UART_TX_CHARACTERISTIC_UUID) {
-                val command = String(value).trim()
-                handleMediaCommand(command)
-
-                // Provide visual UI feedback
-                connectionStatus.value = "Last command received: $command"
+                val cmd = String(value).trim()
+                _blePacketLog.add(0, "RX: $cmd")
+                handleMediaCommand(cmd)
             }
         }
 
-        // --- OLD: For Android 12 and below ---
         @Deprecated("Deprecated in Java")
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic
-        ) {
+        override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
             if (characteristic.uuid == UART_TX_CHARACTERISTIC_UUID) {
-                val data = characteristic.value
-                val command = String(data).trim()
-                handleMediaCommand(command)
-
-                // Provide visual UI feedback
-                connectionStatus.value = "Last command received: $command"
+                val cmd = String(characteristic.value).trim()
+                _blePacketLog.add(0, "RX: $cmd")
+                handleMediaCommand(cmd)
             }
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun handleMediaCommand(command: String) {
         val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val telecomManager = getSystemService(Context.TELECOM_SERVICE) as android.telecom.TelecomManager
 
         when (command) {
-            // --- Media Playback Controls ---
             "PLAY_PAUSE", "P" -> sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
             "NEXT", "N" -> sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_NEXT)
             "PREV", "B" -> sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-
-            // --- Global Volume Controls ---
-            "VOL_UP", "U" -> {
-                audioManager.adjustStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.ADJUST_RAISE,
-                    AudioManager.FLAG_SHOW_UI // Shows the volume slider on screen
-                )
-            }
-            "VOL_DOWN", "D" -> {
-                audioManager.adjustStreamVolume(
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.ADJUST_LOWER,
-                    AudioManager.FLAG_SHOW_UI
-                )
-            }
-
-            // --- Phone Call Controls ---
-            "ANSWER", "A" -> {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) {
-                    telecomManager.acceptRingingCall()
-                }
-            }
-            "REJECT", "END", "R" -> {
-                if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) {
-                    telecomManager.endCall()
-                }
-            }
+            "VOL_UP", "U" -> audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+            "VOL_DOWN", "D" -> audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+            "ANSWER", "A" -> if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) telecomManager.acceptRingingCall()
+            "REJECT", "END", "R" -> if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) telecomManager.endCall()
         }
     }
 
-    // Helper function to keep the switch statement clean
     private fun sendMediaKey(audioManager: AudioManager, keyCode: Int) {
         audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
         audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
     }
 
-    @SuppressLint("MissingPermission")
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     override fun onDestroy() {
         super.onDestroy()
         bluetoothGatt?.close()
@@ -295,37 +270,57 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// --- UI Composables ---
+
 @Composable
 fun MainMenuScreen(
     modifier: Modifier = Modifier,
     status: String,
-    onNavigateToBluetooth: () -> Unit
+    packetLogs: List<String>,
+    onNavigateToBluetooth: () -> Unit,
+    onClearLogs: () -> Unit
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Bike Navigation Core",
-            style = MaterialTheme.typography.headlineLarge
-        )
+        Text("Bike Remote Core", style = MaterialTheme.typography.headlineLarge)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text("Status: $status", color = MaterialTheme.colorScheme.secondary)
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Remote Status: $status",
-            color = MaterialTheme.colorScheme.secondary
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Button(
-            onClick = onNavigateToBluetooth,
-            modifier = Modifier.fillMaxWidth(0.8f).height(50.dp)
-        ) {
+        Button(onClick = onNavigateToBluetooth, modifier = Modifier.fillMaxWidth().height(48.dp)) {
             Text("Manage Bluetooth Remote")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Live BLE Packet Inspector", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = onClearLogs) { Text("Clear Logs") }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            LazyColumn(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+                items(packetLogs) { log ->
+                    Text(
+                        text = log,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 2.dp),
+                        color = Color.LightGray.copy(alpha = 0.5f)
+                    )
+                }
+            }
         }
     }
 }
@@ -348,7 +343,7 @@ fun BluetoothMenuScreen(
             title = { Text("Bluetooth Devices") },
             navigationIcon = {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                 }
             }
         )
@@ -357,10 +352,9 @@ fun BluetoothMenuScreen(
             Text(text = "Status: $status", color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Show Scan or Disconnect depending on connection state
             if (connectedDevice == null) {
                 Button(onClick = onScanClick, modifier = Modifier.fillMaxWidth()) {
-                    Text("Turn On & Scan for Remotes")
+                    Text("Turn On & Scan")
                 }
             } else {
                 Button(
@@ -368,15 +362,13 @@ fun BluetoothMenuScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Disconnect from ${connectedDevice.name ?: "Device"}")
+                    Text("Disconnect ${connectedDevice.name ?: "Device"}")
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(8.dp))
 
-            // List of scanned devices
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(devices) { device ->
                     Card(
@@ -386,14 +378,8 @@ fun BluetoothMenuScreen(
                             .clickable(enabled = connectedDevice == null) { onDeviceClick(device) }
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = device.name ?: "Unknown Device",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                text = device.address,
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            Text(device.name ?: "Unknown Device", style = MaterialTheme.typography.titleMedium)
+                            Text(device.address, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
